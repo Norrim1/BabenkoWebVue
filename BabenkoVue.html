@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лабораторная №5 — Введение в Vue</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #ddd;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button.active {
+      background: #42b883;
+      color: white;
+    }
+    .task {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    input, button {
+      margin-top: 8px;
+      padding: 6px;
+    }
+    ul {
+      padding-left: 20px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <h1>Лабораторная №5 — Введение в Vue</h1>
+
+  <div class="tabs">
+    <button
+            v-for="(tab, i) in tabs"
+            :key="i"
+            :class="{ active: currentTab === i }"
+            @click="currentTab = i"
+    >
+      Задание {{ i + 1 }}
+    </button>
+  </div>
+
+  <div class="task">
+    <component :is="tabs[currentTab]"></component>
+  </div>
+</div>
+
+<script>
+  const { createApp, ref, defineComponent} = Vue
+
+  const Task1 = defineComponent({
+    data() {
+        return {
+        name: ''
+        }
+    },
+
+    template: 
+    `
+    <div>
+        <h2>Привет, Vue!</h2>
+        <input v-model="name" placeholder="Введите имя" />
+        <p>Привет, {{ name || 'Vue' }}!</p>
+    </div>
+    `
+  })
+
+  const Task2 = defineComponent({
+    setup() {
+        const count = Vue.ref(0)
+
+        const increment = () => {
+            count.value++
+        }
+
+        return { count, increment }
+    },
+
+    template: 
+    `   
+    <div>
+        <h2>Реактивный счётчик</h2>
+        <p>Текущее число: {{ count }}</p>
+        <button @click="increment">+1</button>
+    </div>
+    `
+  })
+
+  const Task3 = defineComponent({
+    setup() {
+        const visible = Vue.ref(false)
+        const text = Vue.ref('Текстовое описание')
+        const increment = () => {
+            visible.value = !visible.value
+        }
+
+        return { visible, text, increment }
+    },
+
+    template: 
+    `   
+    <div>
+        <h2>Условный рендеринг</h2>
+        <button @click="increment">{{ visible? 'Скрыть' : 'Показать' }} описание</button>
+        <p v-show="visible">{{ text }}</p>
+    </div>
+    `
+  })
+
+  const Task4 = defineComponent({
+    setup() {
+        const products = Vue.ref(['Яблоко', 'Апельсин', 'Арбуз', 'Мандарин'])
+
+        return { products }
+    },
+
+    template: 
+    `   
+    <div>
+        <h2>Список элементов</h2>
+        <p v-for="(product, index) in products" :key="index"> {{ index + 1 }}. {{ product }}</p>
+    </div>
+    `
+  })
+
+  const Task5 = defineComponent({
+    setup() {
+        const persons = Vue.ref([])
+        const personName = Vue.ref('')
+        const personAge = Vue.ref(0)
+
+        const addPerson = () => {
+            if(personName.value.trim() && 17 < personAge.value && personAge.value < 100) {
+                persons.value.push({age: personAge.value, name: personName.value})
+                personAge.value = 0
+                personName.value = ''
+            }
+        }
+
+        return { persons, personAge, personName, addPerson }
+    },
+
+    template: 
+    `   
+    <div>
+        <h2>Мини-форма</h2>
+        <form @submit.prevent="addPerson">
+            <input v-model="personName" placeholder="Введите имя" />
+            <input v-model.number="personAge" placeholder="Введите возраст" type="number" />
+            <button type="submit">Добавить</button>
+        </form>
+      <p v-for="(person, index) in persons" :key="index"> {{ index + 1 }}. Имя: {{ person.name }}, возраст: {{person.age}}</p>
+    </div>
+    `
+  })
+
+  const Task6 = defineComponent({
+    setup() {
+        const number = Vue.ref(0)
+        const numberSquared = Vue.computed(() => {
+            return number.value * number.value
+        })
+        const numberCubed = Vue.computed(() => {
+            return number.value * number.value * number.value
+        })
+
+
+        return { number, numberSquared, numberCubed}
+    },
+
+    template: 
+    `   
+    <div>
+        <h2>Вычисляемые свойства</h2>
+        <input v-model.number="number" placeholder="Введите число" />
+        <p>Само число: {{ number }}, в квадрате: {{ numberSquared }}, в кубе: {{ numberCubed }}</p>
+    </div>
+    `
+  })
+
+  const Task7 = defineComponent({
+    setup() {
+        const time = Vue.ref(new Date())
+
+        const greetingMessage = Vue.computed(() => {
+            if(time.value.getHours() > 18) {
+                return "Добрый вечер"
+            }
+            if(time.value.getHours() < 12 && time.value.getHours() > 6) {
+                return "Доброе утро"
+            }
+            if(time.value.getHours() > 12 && time.value.getHours() < 18){
+                return "Добрый день"
+            }
+            else {
+                return "Доброй ночи"
+            }
+        })
+
+        setInterval(() => {
+            time.value = new Date()
+        }, 1000)
+
+        Vue.watch(time, () => {
+            console.log(`Время обновилось, сейчас ${time.value}`)
+        })
+
+        return { time, greetingMessage }
+    },
+
+    template: 
+    `   
+    <div>
+        <h2>Watch и жизненный цикл</h2>
+        <p>Время: {{ time.toLocaleTimeString()}}</p>
+        <p>{{ greetingMessage }}</p>
+    </div>
+    `
+  })
+
+  createApp({
+    setup() {
+      const currentTab = ref(0)
+      const tabs = [Task1, Task2, Task3, Task4, Task5, Task6, Task7]
+      return { currentTab, tabs }
+    }
+  }).mount('#app')
+</script>
+</body>
+</html>
